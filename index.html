@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tic-Tac-Toe Arcade Lab — v3</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="crt">
+  <canvas id="confetti"></canvas>
+  <div class="container">
+    <header>
+      <div class="header-top">
+        <h1>&gt;_ TIC-TAC-TOE ARCADE LAB (v3)<span class="cursor">█</span></h1>
+        <div class="header-actions">
+          <span class="badge">1D grid[9] + Minimax AI | PF Lab</span>
+          <button class="small" id="themeBtn" title="Toggle light/dark theme">☀ Theme</button>
+          <button class="small" id="crtBtn" title="Toggle CRT scanlines">CRT</button>
+          <button class="small" id="helpBtn" title="Keyboard shortcuts">? Keys</button>
+        </div>
+      </div>
+      <div class="team-bar">
+        <div class="member-chip"><span>20261-42445</span> Bareen Kamran Farooqui</div>
+        <div class="member-chip"><span>20261-42603</span> Shah Hussain</div>
+        <div class="member-chip"><span>20261-40809</span> Devesh Pardeep Kumar</div>
+        <div class="member-chip"><span>20261-42819</span> Muhammad Talha Zeeshan</div>
+      </div>
+    </header>
+
+    <div class="grid-layout">
+      <!-- ================= ARENA ================= -->
+      <div class="card">
+        <div class="card-title">
+          <span>Match Arena</span>
+          <span class="hint-text" id="roundLabel">Round 1</span>
+        </div>
+
+        <details class="settings" id="settingsBox">
+          <summary><span>⚙ Match settings — <b id="settingsSummary"></b></span></summary>
+          <div class="settings-body">
+            <div class="controls-row">
+              <div>
+                <label>Game Mode</label>
+                <div class="seg" id="modeSeg">
+                  <button data-v="ai">vs AI</button>
+                  <button data-v="pvp">2 Players</button>
+                </div>
+              </div>
+              <div>
+                <label>AI Difficulty</label>
+                <div class="seg" id="diffSeg">
+                  <button data-v="easy" title="Random moves">Easy</button>
+                  <button data-v="medium" title="Win → Block → Center → Corners → Edges">Medium</button>
+                  <button data-v="hard" title="Full minimax search — cannot be beaten">Impossible</button>
+                </div>
+              </div>
+            </div>
+            <div class="controls-row">
+              <div>
+                <label>Who Moves First</label>
+                <div class="seg" id="firstSeg">
+                  <button data-v="X">X</button>
+                  <button data-v="O">O</button>
+                  <button data-v="alt" title="Alternate each round">Alternate</button>
+                </div>
+              </div>
+              <div>
+                <label>CRT Audio</label>
+                <div class="seg" id="soundSeg">
+                  <button data-v="on">♪ On</button>
+                  <button data-v="off">Off</button>
+                </div>
+              </div>
+            </div>
+            <div class="controls-row">
+              <div>
+                <label for="nameX">Player [X] Name</label>
+                <input type="text" id="nameX" value="Devesh" maxlength="20" />
+              </div>
+              <div>
+                <label for="nameO">Player [O] Name</label>
+                <input type="text" id="nameO" value="LabBot AI" maxlength="20" />
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <div class="scoreboard">
+          <div class="score x" id="scoreX">
+            <span class="sym">X</span>
+            <div class="who"><div class="name" id="scoreNameX">Devesh</div><div class="sub" id="streakX">&nbsp;</div></div>
+            <span class="pts" id="ptsX">0</span>
+          </div>
+          <div class="draws"><span class="pts" id="ptsD">0</span><span class="sub">draws</span></div>
+          <div class="score o right" id="scoreO">
+            <span class="sym">O</span>
+            <div class="who"><div class="name" id="scoreNameO">LabBot AI</div><div class="sub" id="streakO">&nbsp;</div></div>
+            <span class="pts" id="ptsO">0</span>
+          </div>
+        </div>
+
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
+
+        <div class="board-wrap">
+          <div id="board" class="board" role="grid" aria-label="Tic-tac-toe board"></div>
+          <svg id="winLine" class="win-line" aria-hidden="true"></svg>
+        </div>
+
+        <div class="btn-row">
+          <button class="primary" id="newRoundBtn">Next Round<kbd>N</kbd></button>
+          <button id="undoBtn">↶ Undo<kbd>U</kbd></button>
+          <button id="hintBtn">💡 Hint<kbd>H</kbd></button>
+          <button id="replayBtn">▶ Replay<kbd>R</kbd></button>
+          <button id="toggleCodeBtn">View .c</button>
+        </div>
+
+        <div style="margin-top:16px;">
+          <label>Live 1D memory state: <code>char grid[9]</code></label>
+          <div id="arrayStrip" class="array-strip"></div>
+        </div>
+      </div>
+
+      <!-- ================= SIDE ================= -->
+      <div class="side-col">
+        <div class="card">
+          <div class="card-title">
+            <span>All-Time Leaderboard</span>
+            <button class="danger small" id="resetBoardStatsBtn">Reset</button>
+          </div>
+          <table>
+            <thead>
+              <tr><th>#</th><th>Player</th><th>W</th><th>L</th><th>D</th><th>Win %</th></tr>
+            </thead>
+            <tbody id="leaderboardBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <div class="tabs">
+              <button id="tabLog" class="active">C Trace Log</button>
+              <button id="tabHistory">Move History</button>
+            </div>
+            <button class="small" id="clearLogBtn">Clear</button>
+          </div>
+          <div id="logBox" class="log-box"></div>
+          <div id="historyBox" class="log-box" style="display:none;"><ol class="history-list" id="historyList"></ol></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="codeDrawer" class="card code-drawer">
+      <div class="card-title">
+        <span>tictactoe_v3.c — 1D Array + Priority & Minimax AI</span>
+        <button class="small" id="copyCodeBtn">Copy C Code</button>
+      </div>
+      <pre id="cCodeBlock"></pre>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="helpModal">
+    <div class="card modal">
+      <div class="card-title"><span>Keyboard Shortcuts</span><button class="small" id="closeHelp">Close</button></div>
+      <div class="keys-grid">
+        <kbd>1 – 9</kbd><span>Place mark in that slot</span>
+        <kbd>← ↑ → ↓</kbd><span>Move focus between cells, Enter/Space to play</span>
+        <kbd>N</kbd><span>New round (or Enter after a round ends)</span>
+        <kbd>U</kbd><span>Undo last move (undoes your move + AI reply)</span>
+        <kbd>H</kbd><span>Hint — shows the best move (minimax)</span>
+        <kbd>R</kbd><span>Replay the finished round</span>
+        <kbd>T</kbd><span>Toggle theme</span>
+        <kbd>?</kbd><span>Show this panel</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="game.js"></script>
+</body>
+</html>
